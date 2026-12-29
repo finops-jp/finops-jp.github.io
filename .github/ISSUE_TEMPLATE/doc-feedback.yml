@@ -1,0 +1,43 @@
+name: ドキュメントへのフィードバック
+description: サイトのページについて、古い情報・誤訳・リンク切れなどを報告します
+title: "[Docs] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ページの「このページについてIssueを作成」から開いた場合は、対象ページの情報が入力済みです。
+  - type: input
+    id: page
+    attributes:
+      label: 対象ページの URL
+      placeholder: https://finops-jp.github.io/docs/...
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 元ファイル
+      description: リポジトリ内のパス（わからなければ空欄で構いません）
+      placeholder: docs/introduction/what-is-finops.md
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類
+      options:
+        - 情報が古い
+        - 訳が間違っている・不自然
+        - リンク切れ・表示崩れ
+        - 内容の誤り
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 内容
+      description: 該当箇所と、どう直すとよいか（わかれば）を書いてください
+      placeholder: |
+        「〜」の部分が、英語版では「〜」となっています。
+    validations:
+      required: true
