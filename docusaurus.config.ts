@@ -135,6 +135,11 @@ const config: Config = {
             from: ['/docs/framework/domains/understand-cloud-usage-cost'],
             to: '/docs/framework/domains/understand-usage-cost',
           },
+          // 廃止ページからのリダイレクト
+          {
+            from: ['/slides', '/press'],
+            to: '/',
+          },
         ],
       } satisfies ClientRedirectsOptions,
     ],
@@ -181,8 +186,6 @@ const config: Config = {
           label: 'ドキュメント',
           position: 'right',
         },
-        { to: 'slides', label: 'スライド資料', position: 'right' },
-        { to: 'press', label: 'メディア記事', position: 'right' },
         { to: 'translation-status', label: '翻訳状況', position: 'right' },
         //{to: 'blog', label: 'ブログ', position: 'right'},
         {
