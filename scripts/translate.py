@@ -143,6 +143,7 @@ def translate_content(content, glossary, api_key, model=DEFAULT_GEMINI_MODEL):
 
     headers = {
         "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
     }
 
     payload = {
@@ -159,7 +160,7 @@ def translate_content(content, glossary, api_key, model=DEFAULT_GEMINI_MODEL):
         }
     }
 
-    url = f"{build_gemini_api_url(model)}?key={api_key}"
+    url = build_gemini_api_url(model)
     response = requests.post(url, headers=headers, json=payload, timeout=300)
     response.raise_for_status()
 
