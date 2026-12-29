@@ -291,6 +291,8 @@ h4 { font-size: 1rem; }
 /* ---------- ドキュメント（3カラム） ---------- */
 
 .doc-layout { display: flex; width: 100%; }
+/* 区切り線は本文側に引いて、ページの下まで伸ばす（本番と同じ） */
+.doc-layout > .doc-main { border-left: 1px solid var(--emphasis-300); }
 .doc-main {
   flex-grow: 1;
   min-width: 0;
@@ -309,7 +311,6 @@ h4 { font-size: 1rem; }
   align-self: flex-start;
   max-height: calc(100vh - var(--navbar-h));
   overflow-y: auto;
-  border-right: 1px solid var(--emphasis-300);
   padding: 0.5rem;
   font-weight: 500;
   scrollbar-width: thin;
@@ -406,7 +407,7 @@ h4 { font-size: 1rem; }
   font-size: 0.875rem;
 }
 .doc-meta a { display: inline-flex; align-items: center; gap: 0.3rem; }
-.doc-meta span { font-style: italic; color: var(--emphasis-600); }
+.doc-meta .last-updated { font-style: italic; }
 
 @media (max-width: 996px) {
   .doc-layout { display: block; }
@@ -414,9 +415,9 @@ h4 { font-size: 1rem; }
     position: static;
     width: auto;
     max-height: none;
-    border-right: none;
     border-bottom: 1px solid var(--emphasis-300);
   }
+  .doc-layout > .doc-main { border-left: none; }
   .toc { display: none; }
   .has-toc .doc-content { max-width: none; }
   .doc-content { padding: 0; }

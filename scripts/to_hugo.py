@@ -106,8 +106,14 @@ def convert_body(body: str) -> str:
     return convert_admonitions(body)
 
 
-def clean_meta(meta: dict) -> dict:
-    return {k: v for k, v in meta.items() if k not in DROP_KEYS}
+def clean_meta(meta: dict, body: str = "") -> dict:
+    meta = {k: v for k, v in meta.items() if k not in DROP_KEYS}
+    # Docusaurus と同じく、title がなければ本文の最初の「# 見出し」をタイトルにする
+    if "title" not in meta:
+        m = re.search(r"^# (.+?)\s*$", body, re.M)
+        if m:
+            meta["title"] = m.group(1)
+    return meta
 
 
 def add_aliases(meta: dict, url: str) -> None:
@@ -116,34 +122,35 @@ def add_aliases(meta: dict, url: str) -> None:
         meta["aliases"] = aliases
 
 
-def git_lastmod() -> dict[str, str]:
-    """ファイルごとの最終コミット日時（ISO 8601）を git log の1回の実行で集める。"""
+def git_lastmod() -> dict[str, tuple[str, str]]:
+    """ファイルごとの最終コミットの (日時 ISO 8601, 作者名) を git log の1回の実行で集める。"""
     try:
         log = subprocess.run(
-            ["git", "log", "--format=@%cI", "--name-only", "--", "docs", "blog"],
+            ["git", "log", "--format=@%cI\t%an", "--name-only", "--", "docs", "blog"],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True,
         ).stdout
     except (OSError, subprocess.CalledProcessError):
         return {}
-    result: dict[str, str] = {}
-    date = ""
+    result: dict[str, tuple[str, str]] = {}
+    commit = ("", "")
     for line in log.splitlines():
         if line.startswith("@"):
-            date = line[1:]
+            date, _, author = line[1:].partition("\t")
+            commit = (date, author)
         elif line and line not in result:
-            result[line] = date
+            result[line] = commit
     return result
 
 
-LASTMOD: dict[str, str] = {}
+LASTMOD: dict[str, tuple[str, str]] = {}
 
 
 def add_source(meta: dict, src: Path) -> None:
-    """編集リンクと最終更新日のために、元ファイルの情報を frontmatter に残す。"""
+    """編集リンクと最終更新（Docusaurus の showLastUpdateTime / Author）のために、元ファイルの情報を残す。"""
     rel = src.relative_to(ROOT).as_posix()
     meta["source"] = rel
     if rel in LASTMOD:
-        meta["lastmod"] = LASTMOD[rel]
+        meta["lastmod"], meta["lastmod_author"] = LASTMOD[rel]
 
 
 def write(dest: Path, text: str) -> None:
@@ -168,7 +175,7 @@ def convert_docs() -> int:
         dest_rel = rel.parent / "_index.md" if is_index else rel.with_suffix(".md")
         url = "/docs/" + (rel.parent.as_posix() if is_index else rel.with_suffix("").as_posix())
         meta, body = split_frontmatter(src.read_text(encoding="utf-8"))
-        meta = clean_meta(meta)
+        meta = clean_meta(meta, body)
         add_aliases(meta, url)
         add_source(meta, src)
         try:
@@ -191,7 +198,7 @@ def convert_blog() -> int:
         shutil.copytree(post_dir, dest_dir, dirs_exist_ok=True)
         index = dest_dir / "index.md"
         meta, body = split_frontmatter(index.read_text(encoding="utf-8"))
-        meta = clean_meta(meta)
+        meta = clean_meta(meta, body)
         meta.setdefault("slug", slug)
         meta["date"] = date
         add_aliases(meta, f"/blog/{meta['slug']}")
@@ -207,7 +214,7 @@ def convert_pages() -> int:
         if src.stem == "markdown-page":  # Docusaurus のサンプル
             continue
         meta, body = split_frontmatter(src.read_text(encoding="utf-8"))
-        write(OUT / f"{src.stem}.md", dump(clean_meta(meta), convert_body(body)))
+        write(OUT / f"{src.stem}.md", dump(clean_meta(meta, body), convert_body(body)))
         count += 1
     # React で書かれていたページは、Hugo のレイアウトで描画する
     write(OUT / "slides.md", dump({"title": "スライド資料", "layout": "slides"}, ""))

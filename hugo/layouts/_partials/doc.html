@@ -1,5 +1,5 @@
 {{- /* ドキュメントページ共通: サイドバー / 本文 / 目次 の3カラム */ -}}
-{{- $toc := and (gt .WordCount 200) (strings.Contains .TableOfContents "<li>") }}
+{{- $toc := strings.Contains .TableOfContents "<a " }}
 <div class="doc-layout{{ if $toc }} has-toc{{ end }}">
   {{ partial "sidebar.html" . }}
   <div class="doc-main">
@@ -20,7 +20,7 @@
         </a>
         {{- end }}
         {{- if not .Lastmod.IsZero }}
-        <span>最終更新: {{ .Lastmod | time.Format "2006/1/2" }}</span>
+        <span class="last-updated"><b>{{ .Lastmod | time.Format "2006年1月2日" }}</b>に{{ with .Params.lastmod_author }}<b>{{ . }}</b>が{{ end }}最終更新</span>
         {{- end }}
       </footer>
     </article>
