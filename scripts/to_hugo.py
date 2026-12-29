@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -26,6 +27,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "hugo" / "content"
+DATA_OUT = ROOT / "hugo" / "data" / "gen"
 
 # Docusaurus 専用で Hugo では不要な frontmatter
 DROP_KEYS = {"format", "pagination_prev", "pagination_next", "hide_table_of_contents", "sidebar_position"}
@@ -207,7 +209,40 @@ def convert_pages() -> int:
         meta, body = split_frontmatter(src.read_text(encoding="utf-8"))
         write(OUT / f"{src.stem}.md", dump(clean_meta(meta), convert_body(body)))
         count += 1
+    # React で書かれていたページは、Hugo のレイアウトで描画する
+    write(OUT / "slides.md", dump({"title": "スライド資料", "layout": "slides"}, ""))
+    write(OUT / "translation-status.md", dump({"title": "翻訳状況", "layout": "translation-status",
+                                               "description": "FinOps Foundation コンテンツの翻訳カバー率"}, ""))
     return count
+
+
+SLIDE_FIELD = re.compile(r"(\w+):\s*(?:'([^']*)'|\"([^\"]*)\"|\[([^\]]*)\])")
+
+
+def convert_data() -> int:
+    """スライド一覧（src/data/slides.tsx）と翻訳状況（.translation-status.json）を Hugo の data に書き出す。"""
+    DATA_OUT.mkdir(parents=True, exist_ok=True)
+    src = (ROOT / "src" / "data" / "slides.tsx").read_text(encoding="utf-8")
+    m = re.search(r"const Slides: Slide\[\] = \[(.*?)\n\];", src, re.S)
+    if not m:
+        sys.exit("src/data/slides.tsx: スライド一覧が見つかりません")
+    slides = []
+    for block in re.findall(r"\{([^{}]*)\}", m.group(1)):
+        slide: dict = {}
+        for f in SLIDE_FIELD.finditer(block):
+            if f.group(4) is not None:  # 配列
+                slide[f.group(1)] = re.findall(r"['\"]([^'\"]*)['\"]", f.group(4))
+            else:
+                slide[f.group(1)] = f.group(2) if f.group(2) is not None else f.group(3)
+        if "title" in slide:
+            slide.setdefault("tags", [])
+            slides.append(slide)
+    # slides.tsx の sortSlides と同じ: 日付の新しい順、favorite を先頭
+    slides.sort(key=lambda s: s.get("date", ""), reverse=True)
+    slides.sort(key=lambda s: "favorite" not in s["tags"])
+    (DATA_OUT / "slides.json").write_text(json.dumps(slides, ensure_ascii=False, indent=1), encoding="utf-8")
+    shutil.copy2(ROOT / ".translation-status.json", DATA_OUT / "translation_status.json")
+    return len(slides)
 
 
 def ensure_section_indexes() -> None:
@@ -225,7 +260,8 @@ def main() -> None:
     blog = convert_blog()
     pages = convert_pages()
     ensure_section_indexes()
-    print(f"docs: {docs}, blog: {blog}, pages: {pages} -> {OUT.relative_to(ROOT)}")
+    slides = convert_data()
+    print(f"docs: {docs}, blog: {blog}, pages: {pages}, slides: {slides} -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

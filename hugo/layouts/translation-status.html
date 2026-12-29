@@ -1,0 +1,75 @@
+{{ define "main" }}
+{{- $data := hugo.Data.gen.translation_status }}
+{{- $labels := dict
+  "machine" (dict "label" "機械翻訳" "color" "#2196f3")
+  "reviewed" (dict "label" "手直し済み" "color" "#4caf50")
+  "not_translated" (dict "label" "未翻訳" "color" "#9e9e9e")
+  "deleted" (dict "label" "削除" "color" "#f44336")
+}}
+{{- $total := 0 }}{{ $machine := 0 }}{{ $reviewed := 0 }}{{ $none := 0 }}
+{{- $cats := dict }}
+{{- range $key, $e := $data }}
+  {{- $total = add $total 1 }}
+  {{- $s := $e.translation_status }}
+  {{- if eq $s "machine" }}{{ $machine = add $machine 1 }}{{ end }}
+  {{- if eq $s "reviewed" }}{{ $reviewed = add $reviewed 1 }}{{ end }}
+  {{- if eq $s "not_translated" }}{{ $none = add $none 1 }}{{ end }}
+  {{- $cat := index (split $key "/") 0 }}
+  {{- $c := index $cats $cat | default (dict "total" 0 "translated" 0) }}
+  {{- $done := cond (in (slice "machine" "reviewed") $s) 1 0 }}
+  {{- $cats = merge $cats (dict $cat (dict "total" (add $c.total 1) "translated" (add $c.translated $done))) }}
+{{- end }}
+{{- $translated := add $machine $reviewed }}
+
+<div class="container status-page">
+  <h1>翻訳状況</h1>
+  <p>FinOps Foundation 公式サイトのコンテンツを日本語に翻訳するプロジェクトの進捗状況です。</p>
+
+  <div class="status-grid">
+    <div class="card status-card">
+      <h3>全体カバー率</h3>
+      {{ partial "progress.html" (dict "value" $translated "max" $total) }}
+      <p class="muted">{{ $translated }} / {{ $total }} ページ翻訳済み</p>
+    </div>
+    <div class="card status-card">
+      <h3>内訳</h3>
+      <table class="plain">
+        <tbody>
+          {{- range slice (slice "reviewed" $reviewed) (slice "machine" $machine) (slice "not_translated" $none) }}
+          {{- $l := index $labels (index . 0) }}
+          <tr><td><span class="badge" style="background:{{ $l.color | safeCSS }}">{{ $l.label }}</span></td><td>{{ $l.label }}</td><td><strong>{{ index . 1 }}</strong></td></tr>
+          {{- end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>カテゴリ別カバー率</h2>
+  <div class="status-grid">
+    {{- range $cat, $c := $cats }}
+    <div class="card status-card">
+      <h4>{{ $cat }}</h4>
+      {{ partial "progress.html" (dict "value" $c.translated "max" $c.total) }}
+      <p class="muted small">{{ $c.translated }} / {{ $c.total }} ページ</p>
+    </div>
+    {{- end }}
+  </div>
+
+  <h2>ページ一覧</h2>
+  <table>
+    <thead><tr><th>パス</th><th>ステータス</th><th>オリジナル</th></tr></thead>
+    <tbody>
+      {{- range $key, $e := $data }}
+      {{- if ne $e.translation_status "deleted" }}
+      {{- $l := index $labels ($e.translation_status | default "not_translated") }}
+      <tr>
+        <td><code>{{ $key }}</code></td>
+        <td><span class="badge" style="background:{{ $l.color | safeCSS }}">{{ $l.label }}</span></td>
+        <td>{{ with $e.source_url }}<a href="{{ . }}" target="_blank" rel="noopener">原文</a>{{ end }}</td>
+      </tr>
+      {{- end }}
+      {{- end }}
+    </tbody>
+  </table>
+</div>
+{{ end }}

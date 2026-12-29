@@ -3,43 +3,44 @@
   <div class="container">
     <h1 class="hero-title">
       <img src="{{ "img/AdobeStock_262128399.jpeg" | relURL }}" alt="{{ site.Title }}" width="480" class="hero-logo">
-      <span>{{ site.Title }}</span>
+      {{ site.Title }}
     </h1>
     <p class="hero-subtitle">
       FinOps Foundation（F2）の各種コンテンツのローカライズ、国内でのミートアップ運営などを通じてFinOpsの国内普及を促進するとともに、FinOpsに携わる国内エンジニアが成長しあう場所を提供します
     </p>
-    <div class="ctas">
+    <div class="ctas ctas-lg">
       <a class="button button-secondary" href="{{ "/docs/about/" | relURL }}">Japan Chapterについて</a>
       <a class="button button-secondary" href="{{ "/docs/introduction/what-is-finops/" | relURL }}">FinOpsとは？ - 約8分 ⏱️</a>
+      <iframe class="github-btn" frameborder="0" scrolling="no" src="https://ghbtns.com/github-btn.html?user=finops-jp&amp;repo=finops-jp.github.io&amp;type=star&amp;count=true&amp;size=large" width="160" height="30" title="GitHub Stars"></iframe>
     </div>
   </div>
 </header>
 
+{{- $features := hugo.Data.home.features }}
 <section class="container features">
-  {{- range hugo.Data.home.features }}
-  <div class="feature">
-    <img src="{{ .image | relURL }}" alt="" loading="lazy">
-    <h3>{{ .title }}</h3>
-    <p>{{ .description }}</p>
+  <div class="feature-row">
+    {{- range first 3 $features }}{{ partial "feature.html" . }}{{ end }}
   </div>
-  {{- end }}
+  <div class="feature-row">
+    {{- range after 3 $features }}{{ partial "feature.html" . }}{{ end }}
+  </div>
 </section>
 
 <section class="section-alt">
   <div class="container">
     <h2 class="center">最新のイベント情報</h2>
-    <ul class="event-list">
+    <ul class="card-list">
       {{- range first 4 hugo.Data.home.events }}
-      <li class="event-card">
-        <a href="{{ .link }}" target="_blank" rel="noopener">
-          <img src="{{ .image }}" alt="{{ .title }}" loading="lazy">
-          <h3>{{ .title }}</h3>
-          <p>{{ .date }}</p>
-        </a>
+      <li class="card">
+        <a href="{{ .link }}" target="_blank" rel="noopener" class="card-image"><img src="{{ .image }}" alt="{{ .title }}" loading="lazy"></a>
+        <div class="card-body">
+          <h3 class="card-title"><a href="{{ .link }}" target="_blank" rel="noopener">{{ .title }}</a></h3>
+          <p class="card-text">{{ .date }}</p>
+        </div>
       </li>
       {{- end }}
     </ul>
-    <div class="ctas">
+    <div class="ctas ctas-lg">
       <a class="button button-primary" href="https://finops.connpass.com/" target="_blank" rel="noopener">日本のイベント一覧を見る</a>
       <a class="button button-outline" href="https://www.finops.org/community/events/" target="_blank" rel="noopener">グローバルのイベント一覧を見る</a>
     </div>
@@ -48,9 +49,9 @@
 
 <section class="hero">
   <div class="container">
-    <h2>FinOpsのスキルアップを目指し、実践者や専門家のあつまるコミュニティーの一員になりませんか？</h2>
+    <h2 class="join-tagline">FinOpsのスキルアップを目指し、実践者や専門家のあつまるコミュニティーの一員になりませんか？</h2>
     <div class="ctas">
-      <a class="button button-secondary" href="https://www.finops.org/join/" target="_blank" rel="noopener">FinOps Foundationコミュニティーに参加する</a>
+      <a class="button button-secondary button-lg" href="https://www.finops.org/join/" target="_blank" rel="noopener">FinOps Foundationコミュニティーに参加する</a>
     </div>
   </div>
 </section>

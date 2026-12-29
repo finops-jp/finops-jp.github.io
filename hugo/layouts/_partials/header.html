@@ -1,20 +1,30 @@
+{{- $ext := `<svg width="13.5" height="13.5" aria-hidden="true" viewBox="0 0 24 24" class="icon-ext"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"></path></svg>` | safeHTML }}
+{{- $items := slice
+  (dict "label" "イベント" "url" "https://finops.connpass.com/")
+  (dict "label" "ドキュメント" "url" "/docs/introduction/what-is-finops/" "match" "/docs/")
+  (dict "label" "スライド資料" "url" "/slides/")
+  (dict "label" "メディア記事" "url" "/press/")
+  (dict "label" "翻訳状況" "url" "/translation-status/")
+  (dict "label" "GitHub" "url" site.Params.repo)
+}}
 <header class="navbar">
   <div class="navbar-inner">
     <a class="navbar-brand" href="{{ "/" | relURL }}">
-      <img src="{{ "img/F2-Logo-GreenDarkGrey.svg" | relURL }}" alt="{{ site.Title }}" height="32">
+      <img src="{{ "img/F2-Logo-GreenDarkGrey.svg" | relURL }}" alt="{{ site.Title }}">
     </a>
     <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="メニュー">
     <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span></span></label>
     <nav class="navbar-links">
-      <a href="https://finops.connpass.com/" target="_blank" rel="noopener">イベント</a>
-      <a href="{{ "/docs/introduction/what-is-finops/" | relURL }}"{{ if eq .Section "docs" }} class="active"{{ end }}>ドキュメント</a>
-      <a href="{{ "/docs/wg/" | relURL }}"{{ if hasPrefix .RelPermalink "/docs/wg/" }} class="active"{{ end }}>WG資料</a>
-      <a href="{{ "/blog/" | relURL }}"{{ if eq .Section "blog" }} class="active"{{ end }}>ブログ</a>
-      <a href="{{ "/press/" | relURL }}"{{ if eq .RelPermalink "/press/" }} class="active"{{ end }}>メディア記事</a>
-      <a href="{{ site.Params.repo }}" target="_blank" rel="noopener">GitHub</a>
-      <button type="button" class="theme-toggle" aria-label="ダーク/ライト切り替え"
+      {{- range $items }}
+      {{- if hasPrefix .url "http" }}
+      <a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}{{ $ext }}</a>
+      {{- else }}
+      <a href="{{ relURL .url }}"{{ if hasPrefix $.RelPermalink (.match | default .url) }} class="active"{{ end }}>{{ .label }}</a>
+      {{- end }}
+      {{- end }}
+      <button type="button" class="theme-toggle" aria-label="ダーク/ライト切り替え" title="ダーク/ライト切り替え"
         onclick="var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t)">
-        <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm0-2V4a8 8 0 1 0 0 16Z"/></svg>
       </button>
     </nav>
   </div>

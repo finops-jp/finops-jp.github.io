@@ -1,0 +1,71 @@
+{{ define "main" }}
+<header class="hero">
+  <div class="container">
+    <h1 class="hero-title">
+      <img src="{{ "img/AdobeStock_542603874.jpeg" | relURL }}" alt="{{ site.Title }}" width="480" class="hero-logo">
+      <span class="slide-page-title">日本のFinOps実践者が集う、知識共有の場へようこそ</span>
+    </h1>
+    <p class="hero-subtitle slide-page-subtitle">
+      このページでは、国内の実践者たちが作成したFinOps関連のスライドを閲覧できます。具体的な事例やノウハウを学び、FinOps実践を加速させましょう。さらに、あなたがこれまでに作成したFinOpsの知見が詰まったスライドを共有することで、日本のFinOpsコミュニティ全体の成長に貢献できます。ぜひ、あなたのスライドも共有してみませんか？
+    </p>
+    <div class="ctas add-slide">
+      <a class="button button-secondary" href="https://github.com/finops-jp/finops-jp.github.io/discussions/9" target="_blank" rel="noopener">スライドの共有方法、スライドに対する要件について<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="search">
+    <label class="search-bar">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input id="slide-search" type="search" placeholder="ドキュメント名で検索" aria-label="ドキュメント名で検索">
+    </label>
+  </div>
+
+  <ul class="card-list slide-list">
+    {{- range hugo.Data.gen.slides }}
+    {{- $date := time.AsTime .date }}
+    <li class="card" data-title="{{ lower .title }}">
+      <a href="{{ .url }}" target="_blank" rel="noopener" class="card-image slide-card-image"><img src="{{ .preview }}" alt="{{ .title }}" loading="lazy"></a>
+      <div class="card-body">
+        <h4 class="card-title slide-card-title"><a href="{{ .url }}" target="_blank" rel="noopener">{{ .title }}</a></h4>
+      </div>
+      <div class="card-footer avatar">
+        <img class="avatar-photo" src="{{ .icon }}" alt="{{ .name }}" width="48" height="48" loading="lazy">
+        <div>
+          <strong>{{ .name }}</strong>
+          {{- /* locale=ja だと月名が翻訳されるため、英語の月名を自前で引く（本番と同じ表記） */}}
+          {{- $months := slice "January" "February" "March" "April" "May" "June" "July" "August" "September" "October" "November" "December" }}
+          <p>{{ index $months (sub $date.Month 1) }} {{ $date.Day }}, {{ $date.Year }}</p>
+        </div>
+      </div>
+    </li>
+    {{- end }}
+  </ul>
+  <h2 id="slide-no-result" class="center" hidden>該当するスライドはありません</h2>
+</div>
+
+<script>
+  // タイトルでの絞り込み（?name= のクエリにも対応）
+  (function () {
+    var input = document.getElementById("slide-search");
+    var cards = document.querySelectorAll(".slide-list .card");
+    var empty = document.getElementById("slide-no-result");
+    function apply() {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      cards.forEach(function (c) {
+        var hit = !q || c.dataset.title.indexOf(q) !== -1;
+        c.hidden = !hit;
+        if (hit) shown++;
+      });
+      empty.hidden = shown > 0;
+      var url = new URL(location.href);
+      if (q) url.searchParams.set("name", input.value); else url.searchParams.delete("name");
+      history.replaceState(null, "", url);
+    }
+    input.value = new URLSearchParams(location.search).get("name") || "";
+    input.addEventListener("input", apply);
+    apply();
+  })();
+</script>
+{{ end }}

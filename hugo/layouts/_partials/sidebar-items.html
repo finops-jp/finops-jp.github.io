@@ -10,9 +10,10 @@
   {{- if and (not $label) $p }}{{ $label = $p.LinkTitle }}{{ end }}
   {{- $active := and $p (eq $p $current) }}
   {{- if or .items .auto }}
-    {{- $open := or $active (and $p (or ($current.IsDescendant $p) (eq $p $current))) }}
+    {{- $onPath := and $p (not $active) ($current.IsDescendant $p) }}
+    {{- $open := or $active $onPath }}
   <li class="category">
-    <details{{ if $open }} open{{ end }}>
+    <details{{ if $onPath }} class="on-path"{{ end }}{{ if $open }} open{{ end }}>
       <summary>
         {{- if $p }}<a href="{{ $p.RelPermalink }}"{{ if $active }} class="active" aria-current="page"{{ end }}>{{ $label }}</a>
         {{- else }}<span>{{ $label }}</span>{{ end -}}

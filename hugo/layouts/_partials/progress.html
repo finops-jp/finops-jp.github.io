@@ -1,0 +1,8 @@
+{{- $pct := 0 }}
+{{- if gt .max 0 }}{{ $pct = math.Round (mul 100 (div (float .value) .max)) | int }}{{ end }}
+{{- $color := "#ff9800" }}
+{{- if ge $pct 80 }}{{ $color = "#4caf50" }}{{ else if ge $pct 50 }}{{ $color = "#8bc34a" }}{{ else if ge $pct 30 }}{{ $color = "#ffc107" }}{{ end }}
+<div class="progress">
+  <div class="progress-track"><div class="progress-bar" style="width:{{ $pct }}%;background:{{ $color | safeCSS }}"></div></div>
+  <span class="progress-label">{{ $pct }}%</span>
+</div>

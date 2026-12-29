@@ -1,27 +1,33 @@
 {{- /* ドキュメントページ共通: サイドバー / 本文 / 目次 の3カラム */ -}}
-<div class="doc-layout">
+{{- $toc := and (gt .WordCount 200) (strings.Contains .TableOfContents "<li>") }}
+<div class="doc-layout{{ if $toc }} has-toc{{ end }}">
   {{ partial "sidebar.html" . }}
-  <article class="doc-content markdown">
-    {{- if not (strings.Contains .RawContent "\n# ") }}
-    <h1>{{ .Title }}</h1>
-    {{- end }}
-    {{ .Content }}
-    {{- if and .IsSection (not (strings.Contains .RawContent "{{< children >}}")) }}
-    {{ partial "section-cards.html" . }}
-    {{- end }}
-    <footer class="doc-meta">
-      {{- with .Params.source }}
-      <a href="{{ site.Params.repo }}/edit/main/{{ . }}" target="_blank" rel="noopener">✏️ このページを編集</a>
+  <div class="doc-main">
+    <article class="doc-content markdown">
+      {{ partial "breadcrumbs.html" . }}
+      {{- if not (strings.Contains .RawContent "\n# ") }}
+      <h1>{{ .Title }}</h1>
       {{- end }}
-      {{- if not .Lastmod.IsZero }}
-      <span>最終更新: {{ .Lastmod | time.Format "2006年1月2日" }}</span>
+      {{ .Content }}
+      {{- if and .IsSection (not (strings.Contains .RawContent "{{< children >}}")) }}
+      {{ partial "section-cards.html" . }}
       {{- end }}
-    </footer>
-  </article>
-  {{- if and (gt .WordCount 200) (strings.Contains .TableOfContents "<li>") }}
-  <aside class="toc">
-    <p class="toc-title">このページの内容</p>
-    {{ .TableOfContents }}
-  </aside>
-  {{- end }}
+      <footer class="doc-meta">
+        {{- with .Params.source }}
+        <a href="{{ site.Params.repo }}/tree/main/{{ . }}" target="_blank" rel="noopener">
+          <svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" aria-hidden="true"><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></svg>
+          このページを編集
+        </a>
+        {{- end }}
+        {{- if not .Lastmod.IsZero }}
+        <span>最終更新: {{ .Lastmod | time.Format "2006/1/2" }}</span>
+        {{- end }}
+      </footer>
+    </article>
+    {{- if $toc }}
+    <aside class="toc">
+      {{ .TableOfContents }}
+    </aside>
+    {{- end }}
+  </div>
 </div>

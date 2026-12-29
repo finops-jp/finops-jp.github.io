@@ -1,5 +1,6 @@
 # scripts/to_hugo.py の生成物
 /content/
+/data/gen/
 # ビルド成果物
 /public/
 /resources/
