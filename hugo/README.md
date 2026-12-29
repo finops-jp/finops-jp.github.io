@@ -43,7 +43,6 @@ cd hugo && hugo --gc --minify --panicOnWarning
 
 ## 試作で未対応のもの
 
-- `slides`、`translation-status` ページ（React で書かれているため、作り直しが必要）
 - 検索（Docusaurus 版も未設定。付けるなら Pagefind）
 - ドキュメントの「前へ / 次へ」リンク
 - デプロイ用のワークフロー
