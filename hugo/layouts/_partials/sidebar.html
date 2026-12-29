@@ -1,0 +1,7 @@
+{{- /* data/sidebars.yaml から、現在のページが属するセクションのサイドバーを描画する */ -}}
+{{- $key := index (split (strings.TrimPrefix "/docs/" .RelPermalink) "/") 0 }}
+{{- with index hugo.Data.sidebars $key }}
+<nav class="sidebar" aria-label="ドキュメント">
+  {{ partial "sidebar-items.html" (dict "items" . "current" $) }}
+</nav>
+{{- end }}

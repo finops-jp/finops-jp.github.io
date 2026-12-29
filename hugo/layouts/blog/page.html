@@ -1,0 +1,11 @@
+{{ define "main" }}
+<article class="container narrow markdown">
+  <h1>{{ .Title }}</h1>
+  {{ partial "post-meta.html" . }}
+  {{ .Content }}
+  <nav class="post-nav">
+    {{- with .NextInSection }}<a href="{{ .RelPermalink }}">« {{ .LinkTitle }}</a>{{ else }}<span></span>{{ end }}
+    {{- with .PrevInSection }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }} »</a>{{ end }}
+  </nav>
+</article>
+{{ end }}

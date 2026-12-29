@@ -1,0 +1,13 @@
+<div class="post-meta">
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2006年1月2日" }}</time>
+  · 約{{ math.Max 1 .ReadingTime }}分
+  {{- range .Params.authors }}
+  {{- with index hugo.Data.authors . }}
+  <span class="author">
+    {{- with .image_url }}<img src="{{ . }}" alt="" width="24" height="24">{{ end }}
+    {{- if .url }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}
+  </span>
+  {{- end }}
+  {{- end }}
+  {{- range .Params.tags }}<span class="tag">#{{ . }}</span>{{ end }}
+</div>

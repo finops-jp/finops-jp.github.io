@@ -1,0 +1,9 @@
+{{- /* Docusaurus の <DocCardList /> の代わり: 子ページと子セクションをカードで並べる */ -}}
+<div class="card-grid">
+  {{- range .Page.Pages }}
+  <a class="doc-card" href="{{ .RelPermalink }}">
+    <span class="doc-card-title">{{ if .IsSection }}🗃️{{ else }}📄{{ end }} {{ .LinkTitle }}</span>
+    {{- with .Description }}<span class="doc-card-desc">{{ . }}</span>{{ end }}
+  </a>
+  {{- end }}
+</div>

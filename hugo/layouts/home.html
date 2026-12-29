@@ -1,0 +1,57 @@
+{{ define "main" }}
+<header class="hero">
+  <div class="container">
+    <h1 class="hero-title">
+      <img src="{{ "img/AdobeStock_262128399.jpeg" | relURL }}" alt="{{ site.Title }}" width="480" class="hero-logo">
+      <span>{{ site.Title }}</span>
+    </h1>
+    <p class="hero-subtitle">
+      FinOps Foundation（F2）の各種コンテンツのローカライズ、国内でのミートアップ運営などを通じてFinOpsの国内普及を促進するとともに、FinOpsに携わる国内エンジニアが成長しあう場所を提供します
+    </p>
+    <div class="ctas">
+      <a class="button button-secondary" href="{{ "/docs/about/" | relURL }}">Japan Chapterについて</a>
+      <a class="button button-secondary" href="{{ "/docs/introduction/what-is-finops/" | relURL }}">FinOpsとは？ - 約8分 ⏱️</a>
+    </div>
+  </div>
+</header>
+
+<section class="container features">
+  {{- range hugo.Data.home.features }}
+  <div class="feature">
+    <img src="{{ .image | relURL }}" alt="" loading="lazy">
+    <h3>{{ .title }}</h3>
+    <p>{{ .description }}</p>
+  </div>
+  {{- end }}
+</section>
+
+<section class="section-alt">
+  <div class="container">
+    <h2 class="center">最新のイベント情報</h2>
+    <ul class="event-list">
+      {{- range first 4 hugo.Data.home.events }}
+      <li class="event-card">
+        <a href="{{ .link }}" target="_blank" rel="noopener">
+          <img src="{{ .image }}" alt="{{ .title }}" loading="lazy">
+          <h3>{{ .title }}</h3>
+          <p>{{ .date }}</p>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+    <div class="ctas">
+      <a class="button button-primary" href="https://finops.connpass.com/" target="_blank" rel="noopener">日本のイベント一覧を見る</a>
+      <a class="button button-outline" href="https://www.finops.org/community/events/" target="_blank" rel="noopener">グローバルのイベント一覧を見る</a>
+    </div>
+  </div>
+</section>
+
+<section class="hero">
+  <div class="container">
+    <h2>FinOpsのスキルアップを目指し、実践者や専門家のあつまるコミュニティーの一員になりませんか？</h2>
+    <div class="ctas">
+      <a class="button button-secondary" href="https://www.finops.org/join/" target="_blank" rel="noopener">FinOps Foundationコミュニティーに参加する</a>
+    </div>
+  </div>
+</section>
+{{ end }}

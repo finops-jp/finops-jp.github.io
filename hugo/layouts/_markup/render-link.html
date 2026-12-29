@@ -1,0 +1,16 @@
+{{- /*
+  Docusaurus の onBrokenLinks の代わり: サイト内リンクの行き先が存在しなければ警告する。
+  外部リンクは新しいタブで開く（Docusaurus と同じ動作）。
+*/ -}}
+{{- $dest := .Destination }}
+{{- $u := urls.Parse $dest }}
+{{- if and (not $u.Scheme) (hasPrefix $u.Path "/") (not (findRE `\.[A-Za-z0-9]+$` $u.Path)) }}
+  {{- $idx := partialCached "linkindex.html" . "linkindex" }}
+  {{- $key := printf "%s/" (strings.TrimSuffix "/" $u.Path) }}
+  {{- if not (index $idx $key) }}
+    {{- warnf "リンク切れ: %s (%s)" $dest (.Page.Params.source | default .Page.RelPermalink) }}
+  {{- end }}
+  {{- $dest = relURL (strings.TrimPrefix "/" $dest) }}
+{{- end -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $u.Scheme }} target="_blank" rel="noopener"{{ end }}>{{ .Text }}</a>
+{{- /* chomp trailing newline */ -}}

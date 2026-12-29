@@ -1,0 +1,6 @@
+# scripts/to_hugo.py の生成物
+/content/
+# ビルド成果物
+/public/
+/resources/
+.hugo_build.lock

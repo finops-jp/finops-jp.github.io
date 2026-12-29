@@ -1,0 +1,36 @@
+{{- $current := .current }}
+<ul>
+  {{- range .items }}
+  {{- $p := "" }}
+  {{- with .page }}
+    {{- $p = site.GetPage . }}
+    {{- if not $p }}{{ errorf "sidebars.yaml: ページが見つかりません: %s" . }}{{ end }}
+  {{- end }}
+  {{- $label := .label }}
+  {{- if and (not $label) $p }}{{ $label = $p.LinkTitle }}{{ end }}
+  {{- $active := and $p (eq $p $current) }}
+  {{- if or .items .auto }}
+    {{- $open := or $active (and $p (or ($current.IsDescendant $p) (eq $p $current))) }}
+  <li class="category">
+    <details{{ if $open }} open{{ end }}>
+      <summary>
+        {{- if $p }}<a href="{{ $p.RelPermalink }}"{{ if $active }} class="active" aria-current="page"{{ end }}>{{ $label }}</a>
+        {{- else }}<span>{{ $label }}</span>{{ end -}}
+      </summary>
+      {{- with .items }}{{ partial "sidebar-items.html" (dict "items" . "current" $current) }}{{ end }}
+      {{- with .auto }}
+      <ul>
+        {{- range (site.GetPage .).RegularPages.ByTitle }}
+        <li><a href="{{ .RelPermalink }}"{{ if eq . $current }} class="active" aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </details>
+  </li>
+  {{- else if .link }}
+  <li><a href="{{ cond (hasPrefix .link "http") .link (relURL .link) }}">{{ $label }}</a></li>
+  {{- else }}
+  <li><a href="{{ $p.RelPermalink }}"{{ if $active }} class="active" aria-current="page"{{ end }}>{{ $label }}</a></li>
+  {{- end }}
+  {{- end }}
+</ul>

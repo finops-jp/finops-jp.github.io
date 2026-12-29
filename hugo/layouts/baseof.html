@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" data-theme="light">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body class="kind-{{ .Kind }} section-{{ .Section | default "home" }}">
+  <div class="announcement">
+    <a target="_blank" rel="noopener" href="https://www.finops.org">FinOps Framework and Foundation Content</a>
+    by <a target="_blank" rel="noopener" href="https://www.finops.org">FinOps Foundation</a> <b>(CC BY 4.0)</b>
+  </div>
+  {{ partial "header.html" . }}
+  <main id="main">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+</body>
+</html>

@@ -1,0 +1,21 @@
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="{{ "/" | relURL }}">
+      <img src="{{ "img/F2-Logo-GreenDarkGrey.svg" | relURL }}" alt="{{ site.Title }}" height="32">
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="メニュー">
+    <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true"><span></span></label>
+    <nav class="navbar-links">
+      <a href="https://finops.connpass.com/" target="_blank" rel="noopener">イベント</a>
+      <a href="{{ "/docs/introduction/what-is-finops/" | relURL }}"{{ if eq .Section "docs" }} class="active"{{ end }}>ドキュメント</a>
+      <a href="{{ "/docs/wg/" | relURL }}"{{ if hasPrefix .RelPermalink "/docs/wg/" }} class="active"{{ end }}>WG資料</a>
+      <a href="{{ "/blog/" | relURL }}"{{ if eq .Section "blog" }} class="active"{{ end }}>ブログ</a>
+      <a href="{{ "/press/" | relURL }}"{{ if eq .RelPermalink "/press/" }} class="active"{{ end }}>メディア記事</a>
+      <a href="{{ site.Params.repo }}" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" class="theme-toggle" aria-label="ダーク/ライト切り替え"
+        onclick="var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t)">
+        <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+      </button>
+    </nav>
+  </div>
+</header>

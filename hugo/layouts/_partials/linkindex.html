@@ -1,0 +1,9 @@
+{{- /* サイト内の全ページの URL とエイリアスの一覧。render-link.html でリンク切れの検出に使う */ -}}
+{{- $m := dict }}
+{{- range site.Pages }}
+  {{- $m = merge $m (dict .RelPermalink true) }}
+  {{- range .Aliases }}
+    {{- $m = merge $m (dict (printf "%s/" (strings.TrimSuffix "/" .)) true) }}
+  {{- end }}
+{{- end }}
+{{- return $m }}

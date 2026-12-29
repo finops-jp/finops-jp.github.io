@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Docusaurus のコンテンツ (docs/, blog/, src/pages/*.md) を Hugo 用に変換する。
+
+元ファイルは変更せず、hugo/content/ に書き出す（生成物なので git 管理外）。
+
+変換内容:
+  - :::warning[タイトル] ... ::: → GitHub 形式のアラート (> [!WARNING] タイトル)
+  - フォルダ内の index.md / <フォルダ名>.md → _index.md（セクションのトップ）
+  - <DocCardList /> → {{< children >}} ショートコード、@theme の import は削除
+  - Docusaurus 専用の frontmatter（format, pagination_prev 等）を削除
+  - ブログ: フォルダ名の日付を date に、<!-- truncate --> → <!--more-->
+  - client-redirects の設定を、移動先ページの aliases に変換
+
+使い方: python scripts/to_hugo.py
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "hugo" / "content"
+
+# Docusaurus 専用で Hugo では不要な frontmatter
+DROP_KEYS = {"format", "pagination_prev", "pagination_next", "hide_table_of_contents", "sidebar_position"}
+
+# docusaurus.config.ts の client-redirects と同じ内容（移動先 → 旧パス）
+REDIRECTS = {
+    "/blog/japan-finops-meetup-1": ["/posts/2023/11/japan-finops-meetup-1"],
+    "/blog/japan-finops-meetup-2": ["/posts/2024/07/japan-finops-meetup-2"],
+    "/blog/japan-finops-meetup-3": ["/posts/2023/11/japan-finops-meetup-3"],
+    "/docs/introduction/what-is-finops": ["/ja"],
+    "/docs/framework/capabilities/architecting-workload-placement": ["/docs/framework/capabilities/architecting-for-cloud"],
+    "/docs/framework/capabilities/kpis-benchmarking": ["/docs/framework/capabilities/benchmarking"],
+    "/docs/framework/capabilities/governance-policy-risk": ["/docs/framework/capabilities/cloud-policy-governance"],
+    "/docs/framework/capabilities/sustainability": ["/docs/framework/capabilities/cloud-sustainability"],
+    "/docs/framework/capabilities/automation-tools-services": ["/docs/framework/capabilities/finops-tools-services"],
+    "/docs/framework/capabilities/usage-optimization": ["/docs/framework/capabilities/workload-optimization"],
+    "/docs/framework/capabilities/finops-practice-operations": ["/docs/framework/capabilities/finops-parctice-operations"],
+    "/docs/framework/domains/optimize-usage-cost": ["/docs/framework/domains/optimize-cloud-usage-cost"],
+    "/docs/framework/domains/understand-usage-cost": ["/docs/framework/domains/understand-cloud-usage-cost"],
+}
+
+# index ページを持たないセクションに付けるタイトル
+SECTION_TITLES = {
+    "docs": "ドキュメント",
+    "docs/introduction": "FinOps入門",
+    "docs/assets": "アセット",
+    "docs/wg": "ワーキンググループ資料",
+    "blog": "ブログ",
+}
+
+ADMONITION_MAP = {"note": "NOTE", "info": "NOTE", "tip": "TIP", "warning": "WARNING", "caution": "WARNING", "danger": "CAUTION"}
+ADMONITION_OPEN = re.compile(r"^:::(\w+)(?:\[(.*)\]|[ \t]+(.+))?\s*$")
+FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?", re.S)
+
+
+def split_frontmatter(text: str) -> tuple[dict, str]:
+    m = FRONTMATTER.match(text)
+    if not m:
+        return {}, text
+    return yaml.safe_load(m.group(1)) or {}, text[m.end():]
+
+
+def dump(meta: dict, body: str) -> str:
+    fm = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, default_flow_style=False).strip()
+    return f"---\n{fm}\n---\n\n{body.lstrip()}"
+
+
+def convert_admonitions(body: str) -> str:
+    """:::type[title] ... ::: を > [!TYPE] title 形式に変換する（入れ子は非対応）。"""
+    out: list[str] = []
+    in_block = False
+    for line in body.splitlines():
+        if not in_block:
+            m = ADMONITION_OPEN.match(line)
+            if m and m.group(1).lower() in ADMONITION_MAP:
+                title = (m.group(2) or m.group(3) or "").strip()
+                out.append(f"> [!{ADMONITION_MAP[m.group(1).lower()]}]" + (f" {title}" if title else ""))
+                in_block = True
+                continue
+            out.append(line)
+        elif line.strip() == ":::":
+            in_block = False
+            out.append("")
+        else:
+            out.append(f"> {line}" if line.strip() else ">")
+    if in_block:
+        raise ValueError("閉じられていない ::: ブロックがあります")
+    # アラート直後の空の引用行を詰める
+    return re.sub(r"(> \[![A-Z]+\][^\n]*)\n>\n", r"\1\n", "\n".join(out)) + "\n"
+
+
+def convert_body(body: str) -> str:
+    body = re.sub(r"^import .+ from '@theme/.+';\s*$\n?", "", body, flags=re.M)
+    body = re.sub(r"^<DocCardList\s*/>\s*$", "{{< children >}}", body, flags=re.M)
+    body = body.replace("<!-- truncate -->", "<!--more-->")
+    return convert_admonitions(body)
+
+
+def clean_meta(meta: dict) -> dict:
+    return {k: v for k, v in meta.items() if k not in DROP_KEYS}
+
+
+def add_aliases(meta: dict, url: str) -> None:
+    aliases = REDIRECTS.get(url.rstrip("/"))
+    if aliases:
+        meta["aliases"] = aliases
+
+
+def git_lastmod() -> dict[str, str]:
+    """ファイルごとの最終コミット日時（ISO 8601）を git log の1回の実行で集める。"""
+    try:
+        log = subprocess.run(
+            ["git", "log", "--format=@%cI", "--name-only", "--", "docs", "blog"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    result: dict[str, str] = {}
+    date = ""
+    for line in log.splitlines():
+        if line.startswith("@"):
+            date = line[1:]
+        elif line and line not in result:
+            result[line] = date
+    return result
+
+
+LASTMOD: dict[str, str] = {}
+
+
+def add_source(meta: dict, src: Path) -> None:
+    """編集リンクと最終更新日のために、元ファイルの情報を frontmatter に残す。"""
+    rel = src.relative_to(ROOT).as_posix()
+    meta["source"] = rel
+    if rel in LASTMOD:
+        meta["lastmod"] = LASTMOD[rel]
+
+
+def write(dest: Path, text: str) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text, encoding="utf-8", newline="\n")
+
+
+def convert_docs() -> int:
+    src_root = ROOT / "docs"
+    count = 0
+    for src in sorted(src_root.rglob("*")):
+        rel = src.relative_to(src_root)
+        if src.is_dir():
+            continue
+        if src.suffix not in {".md", ".mdx"}:
+            dest = OUT / "docs" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+            continue
+        # index.md と、フォルダ名と同じ名前の md（about/about.md）はセクションのトップ
+        is_index = src.stem == "index" or src.stem == src.parent.name
+        dest_rel = rel.parent / "_index.md" if is_index else rel.with_suffix(".md")
+        url = "/docs/" + (rel.parent.as_posix() if is_index else rel.with_suffix("").as_posix())
+        meta, body = split_frontmatter(src.read_text(encoding="utf-8"))
+        meta = clean_meta(meta)
+        add_aliases(meta, url)
+        add_source(meta, src)
+        try:
+            write(OUT / "docs" / dest_rel, dump(meta, convert_body(body)))
+        except ValueError as e:
+            sys.exit(f"{src}: {e}")
+        count += 1
+    return count
+
+
+def convert_blog() -> int:
+    src_root = ROOT / "blog"
+    count = 0
+    for post_dir in sorted(p for p in src_root.iterdir() if p.is_dir()):
+        m = re.match(r"(\d{4}-\d{2}-\d{2})-(.+)", post_dir.name)
+        if not m:
+            continue
+        date, slug = m.groups()
+        dest_dir = OUT / "blog" / post_dir.name
+        shutil.copytree(post_dir, dest_dir, dirs_exist_ok=True)
+        index = dest_dir / "index.md"
+        meta, body = split_frontmatter(index.read_text(encoding="utf-8"))
+        meta = clean_meta(meta)
+        meta.setdefault("slug", slug)
+        meta["date"] = date
+        add_aliases(meta, f"/blog/{meta['slug']}")
+        add_source(meta, post_dir / "index.md")
+        write(index, dump(meta, convert_body(body)))
+        count += 1
+    return count
+
+
+def convert_pages() -> int:
+    count = 0
+    for src in sorted((ROOT / "src" / "pages").glob("*.md")):
+        if src.stem == "markdown-page":  # Docusaurus のサンプル
+            continue
+        meta, body = split_frontmatter(src.read_text(encoding="utf-8"))
+        write(OUT / f"{src.stem}.md", dump(clean_meta(meta), convert_body(body)))
+        count += 1
+    return count
+
+
+def ensure_section_indexes() -> None:
+    for section, title in SECTION_TITLES.items():
+        index = OUT / section / "_index.md"
+        if not index.exists():
+            write(index, dump({"title": title}, ""))
+
+
+def main() -> None:
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    LASTMOD.update(git_lastmod())
+    docs = convert_docs()
+    blog = convert_blog()
+    pages = convert_pages()
+    ensure_section_indexes()
+    print(f"docs: {docs}, blog: {blog}, pages: {pages} -> {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

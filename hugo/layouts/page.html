@@ -1,0 +1,6 @@
+{{ define "main" }}
+<article class="container narrow markdown">
+  {{- if not (strings.Contains .RawContent "\n# ") }}<h1>{{ .Title }}</h1>{{ end }}
+  {{ .Content }}
+</article>
+{{ end }}

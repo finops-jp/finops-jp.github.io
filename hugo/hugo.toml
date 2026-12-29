@@ -1,0 +1,50 @@
+baseURL = "https://finops-jp.github.io/"
+locale = "ja"
+defaultContentLanguage = "ja"
+title = "FinOps Foundation Japan Chapter"
+hasCJKLanguage = true
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term"]
+
+[params]
+  tagline = "日本国内におけるFinOpsの普及促進"
+  description = "FinOps Foundation Japan Chapter website"
+  repo = "https://github.com/finops-jp/finops-jp.github.io"
+  ogImage = "/img/F2-Logo-GreenDarkGrey.svg"
+
+[permalinks.page]
+  blog = "/blog/:slug/"
+
+[markup]
+  [markup.goldmark.renderer]
+    # 翻訳記事には生の HTML が含まれるため
+    unsafe = true
+  [markup.goldmark.extensions]
+    typographer = false
+  [markup.goldmark.parser]
+    autoHeadingIDType = "github"
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+# コンテンツは scripts/to_hugo.py で生成し、画像などは既存の static/ をそのまま使う
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "../static"
+    target = "static"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "data"
+    target = "data"
+  [[module.mounts]]
+    source = "../blog"
+    target = "data"
+    files = ["authors.yml"]

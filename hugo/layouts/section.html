@@ -1,0 +1,7 @@
+{{ define "main" }}
+<article class="container narrow markdown">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  {{ partial "section-cards.html" . }}
+</article>
+{{ end }}

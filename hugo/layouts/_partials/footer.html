@@ -1,0 +1,39 @@
+{{- $cols := slice
+  (dict "title" "入門" "links" (slice
+    (dict "label" "FinOpsとは" "url" "/docs/introduction/what-is-finops/")
+    (dict "label" "フレームワーク概要" "url" "/docs/framework/")
+    (dict "label" "FinOps用語" "url" "/docs/assets/terminology/")))
+  (dict "title" "フレームワーク" "links" (slice
+    (dict "label" "原則" "url" "/docs/framework/principles/")
+    (dict "label" "ペルソナ" "url" "/docs/framework/personas/")
+    (dict "label" "フェーズ" "url" "/docs/framework/phases/")
+    (dict "label" "成熟度" "url" "/docs/framework/maturity-model/")
+    (dict "label" "ドメイン" "url" "/docs/framework/domains/")
+    (dict "label" "ケイパビリティ" "url" "/docs/framework/capabilities/")
+    (dict "label" "スコープ" "url" "/docs/framework/scopes/")))
+  (dict "title" "アセット" "links" (slice
+    (dict "label" "FinOpsの採用" "url" "/docs/wg/adopting-finops/")
+    (dict "label" "WG資料一覧" "url" "/docs/wg/")))
+  (dict "title" "コミュニティー" "links" (slice
+    (dict "label" "FinOps Foundation" "url" "https://www.finops.org")
+    (dict "label" "Connpass" "url" "https://finops.connpass.com/")
+    (dict "label" "GitHub" "url" site.Params.repo)))
+}}
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-cols">
+      {{- range $cols }}
+      <div class="footer-col">
+        <h4>{{ .title }}</h4>
+        <ul>
+          {{- range .links }}
+          {{- $ext := hasPrefix .url "http" }}
+          <li><a href="{{ cond $ext .url (relURL .url) }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a></li>
+          {{- end }}
+        </ul>
+      </div>
+      {{- end }}
+    </div>
+    <p class="copyright">© FinOps Foundation Japan Chapter. {{ now.Year }}. All rights reserved.</p>
+  </div>
+</footer>

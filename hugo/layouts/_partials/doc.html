@@ -1,0 +1,27 @@
+{{- /* ドキュメントページ共通: サイドバー / 本文 / 目次 の3カラム */ -}}
+<div class="doc-layout">
+  {{ partial "sidebar.html" . }}
+  <article class="doc-content markdown">
+    {{- if not (strings.Contains .RawContent "\n# ") }}
+    <h1>{{ .Title }}</h1>
+    {{- end }}
+    {{ .Content }}
+    {{- if and .IsSection (not (strings.Contains .RawContent "{{< children >}}")) }}
+    {{ partial "section-cards.html" . }}
+    {{- end }}
+    <footer class="doc-meta">
+      {{- with .Params.source }}
+      <a href="{{ site.Params.repo }}/edit/main/{{ . }}" target="_blank" rel="noopener">✏️ このページを編集</a>
+      {{- end }}
+      {{- if not .Lastmod.IsZero }}
+      <span>最終更新: {{ .Lastmod | time.Format "2006年1月2日" }}</span>
+      {{- end }}
+    </footer>
+  </article>
+  {{- if and (gt .WordCount 200) (strings.Contains .TableOfContents "<li>") }}
+  <aside class="toc">
+    <p class="toc-title">このページの内容</p>
+    {{ .TableOfContents }}
+  </aside>
+  {{- end }}
+</div>

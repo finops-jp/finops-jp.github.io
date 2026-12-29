@@ -1,0 +1,77 @@
+# sidebars.ts を移したもの。
+# キーはサイドバーを表示するセクション（docs/ 以下の最初のフォルダ）。
+#   page:  サイト内のページ（タイトルはページから取る。label で上書き可）
+#   link:  外部や別セクションへのリンク（label 必須）
+#   items: 子要素（page を付けるとカテゴリ名がそのページへのリンクになる）
+#   auto:  そのセクションのページを自動で並べる
+about:
+  - page: /docs/about
+
+introduction:
+  - page: /docs/introduction/what-is-finops
+  - link: /docs/framework/
+    label: FinOpsフレームワーク
+  - link: /docs/assets/terminology/
+    label: FinOps用語
+
+framework:
+  - link: /docs/introduction/what-is-finops/
+    label: FinOpsとは
+  - label: FinOpsフレームワーク
+    page: /docs/framework
+    items:
+      - page: /docs/framework/scopes
+      - page: /docs/framework/principles
+      - label: FinOpsペルソナ
+        page: /docs/framework/personas
+        items:
+          - page: /docs/framework/personas/finops-practitioner
+          - page: /docs/framework/personas/leadership
+          - page: /docs/framework/personas/product
+          - page: /docs/framework/personas/engineering
+          - page: /docs/framework/personas/finance
+          - page: /docs/framework/personas/procurement
+      - page: /docs/framework/phases
+      - page: /docs/framework/maturity-model
+      - label: FinOpsドメイン
+        page: /docs/framework/domains
+        items:
+          - page: /docs/framework/domains/understand-usage-cost
+          - page: /docs/framework/domains/quantify-business-value
+          - page: /docs/framework/domains/optimize-usage-cost
+          - page: /docs/framework/domains/manage-finops-practice
+      - label: FinOpsケイパビリティ
+        page: /docs/framework/capabilities
+        items:
+          - page: /docs/framework/capabilities/data-ingestion
+          - page: /docs/framework/capabilities/allocation
+          - page: /docs/framework/capabilities/reporting-analytics
+          - page: /docs/framework/capabilities/anomaly-management
+          - page: /docs/framework/capabilities/planning-estimating
+          - page: /docs/framework/capabilities/forecasting
+          - page: /docs/framework/capabilities/budgeting
+          - page: /docs/framework/capabilities/kpis-benchmarking
+          - page: /docs/framework/capabilities/unit-economics
+          - page: /docs/framework/capabilities/architecting-workload-placement
+          - page: /docs/framework/capabilities/rate-optimization
+          - page: /docs/framework/capabilities/usage-optimization
+          - page: /docs/framework/capabilities/sustainability
+          - page: /docs/framework/capabilities/licensing-saas
+          - page: /docs/framework/capabilities/finops-practice-operations
+          - page: /docs/framework/capabilities/governance-policy-risk
+          - page: /docs/framework/capabilities/finops-assessment
+          - page: /docs/framework/capabilities/automation-tools-services
+          - page: /docs/framework/capabilities/finops-education-enablement
+          - page: /docs/framework/capabilities/invoicing-chargeback
+          - page: /docs/framework/capabilities/intersecting-disciplines
+      - page: /docs/framework/technology-categories
+  - link: /docs/assets/terminology/
+    label: FinOps用語
+
+assets:
+  - page: /docs/assets/terminology
+
+wg:
+  - label: ワーキンググループ資料
+    page: /docs/wg
+    auto: /docs/wg

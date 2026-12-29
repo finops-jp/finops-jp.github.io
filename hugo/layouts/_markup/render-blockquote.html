@@ -1,0 +1,12 @@
+{{- /* > [!WARNING] タイトル 形式（GitHub のアラート記法）を囲みとして表示する */ -}}
+{{- if eq .Type "alert" }}
+{{- $labels := dict "note" "注記" "tip" "ヒント" "important" "重要" "warning" "注意" "caution" "危険" }}
+<div class="admonition admonition-{{ .AlertType }}">
+  <p class="admonition-title">{{ with .AlertTitle }}{{ . }}{{ else }}{{ index $labels .AlertType | default .AlertType }}{{ end }}</p>
+  {{ .Text }}
+</div>
+{{- else }}
+<blockquote>
+  {{ .Text }}
+</blockquote>
+{{- end }}
