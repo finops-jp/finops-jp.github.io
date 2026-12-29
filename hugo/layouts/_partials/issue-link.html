@@ -1,0 +1,11 @@
+{{- /*
+  「このページを編集」の代わりに、このページについての Issue を作る画面へ飛ぶリンク。
+  タイトル・本文・ラベルを入力済みにする（ラベルはリポジトリの権限がある人にだけ反映される）。
+*/ -}}
+{{- $title := printf "[ドキュメント] %s" .Title }}
+{{- $body := printf "## 対象ページ\n\n- ページ: [%s](%s)\n- ソース: `%s`\n\n## 内容\n\n<!-- 誤訳、わかりにくい表現、リンク切れ、内容の誤りなど、気づいた点を書いてください -->\n\n" .Title .Permalink (.Params.source | default .File.Path) }}
+{{- $q := querify "title" $title "body" $body "labels" "documentation" }}
+<a href="{{ site.Params.repo }}/issues/new?{{ $q | safeURL }}" target="_blank" rel="noopener" class="issue-link">
+  <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path fill="currentColor" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></svg>
+  このページについてIssueを作成
+</a>

@@ -301,7 +301,8 @@ h4 { font-size: 1rem; }
   padding: 1rem 1rem 2rem;
 }
 .doc-content { flex: 1 1 auto; min-width: 0; padding: 0 1rem; }
-.has-toc .doc-content { max-width: 75%; }
+/* 本番と同じく、目次の有無にかかわらず本文は 75% 幅 */
+.doc-content { max-width: 75%; }
 
 .sidebar {
   flex: 0 0 300px;
@@ -419,7 +420,7 @@ h4 { font-size: 1rem; }
   }
   .doc-layout > .doc-main { border-left: none; }
   .toc { display: none; }
-  .has-toc .doc-content { max-width: none; }
+  .doc-content { max-width: none; }
   .doc-content { padding: 0; }
 }
 

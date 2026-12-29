@@ -38,7 +38,8 @@ cd hugo && hugo --gc --minify --panicOnWarning
 | `sidebars.ts` | `data/sidebars.yaml` |
 | `client-redirects` | 各ページの `aliases`（変換スクリプトで付与） |
 | `onBrokenLinks: 'throw'` | `render-link.html` + `--panicOnWarning` |
-| `showLastUpdateTime` / `editUrl` | 変換時に git 履歴から `lastmod`、元ファイルのパスを `source` に設定 |
+| `showLastUpdateTime` / `showLastUpdateAuthor` | 変換時に git 履歴から `lastmod` と作者を設定。作者は GitHub プロフィールへリンク（`gh api` でコミットの `author.login` を取得。取れなければ名前だけ） |
+| `editUrl`（このページを編集） | 「このページについてIssueを作成」に変更。タイトル・本文・`documentation` ラベルを入力済みの Issue 作成画面を開く |
 | `plugin-ideal-image` | 未対応（Hugo 標準の画像処理で置き換え可能） |
 
 ## 試作で未対応のもの

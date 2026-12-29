@@ -122,40 +122,104 @@ def add_aliases(meta: dict, url: str) -> None:
         meta["aliases"] = aliases
 
 
-def git_lastmod() -> dict[str, tuple[str, str]]:
-    """ファイルごとの最終コミットの (日時 ISO 8601, 作者名) を git log の1回の実行で集める。"""
+GITHUB_REPO = "finops-jp/finops-jp.github.io"
+NOREPLY = re.compile(r"^(?:\d+\+)?([A-Za-z0-9-]+)@users\.noreply\.github\.com$")
+
+
+def github_login(sha: str, email: str) -> str:
+    """コミット作者の GitHub ユーザー名を返す。わからなければ空文字。
+
+    noreply アドレスならそこから取り、それ以外は GitHub API（gh コマンド）に
+    コミット SHA を問い合わせる。送るのは公開リポジトリの SHA だけで、メールアドレスは外に出さない。
+    """
+    m = NOREPLY.match(email)
+    if m:
+        return m.group(1)
+    try:
+        out = subprocess.run(
+            ["gh", "api", f"repos/{GITHUB_REPO}/commits/{sha}", "--jq", ".author.login // empty"],
+            capture_output=True, text=True, encoding="utf-8", timeout=30,
+        )
+        return out.stdout.strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def git_lastmod() -> dict[str, dict[str, str]]:
+    """ファイルごとの最終コミットの日時・作者名・GitHub ユーザー名を集める。
+
+    git log は1回だけ実行し、GitHub への問い合わせも作者（メールアドレス）ごとに1回だけにする。
+    """
     try:
         log = subprocess.run(
-            ["git", "log", "--format=@%cI\t%an", "--name-only", "--", "docs", "blog"],
+            ["git", "log", "--format=@%H\t%cI\t%an\t%ae", "--name-only", "--", "docs", "blog"],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True,
         ).stdout
     except (OSError, subprocess.CalledProcessError):
         return {}
-    result: dict[str, tuple[str, str]] = {}
-    commit = ("", "")
+    files: dict[str, tuple[str, str, str, str]] = {}
+    commit = ("", "", "", "")
     for line in log.splitlines():
         if line.startswith("@"):
-            date, _, author = line[1:].partition("\t")
-            commit = (date, author)
-        elif line and line not in result:
-            result[line] = commit
-    return result
+            commit = tuple(line[1:].split("\t", 3))  # type: ignore[assignment]
+        elif line and line not in files:
+            files[line] = commit
+    logins: dict[str, str] = {}
+    for sha, _, _, email in files.values():
+        if email not in logins:
+            logins[email] = github_login(sha, email)
+    return {
+        path: {"date": date, "author": name, "login": logins[email]}
+        for path, (sha, date, name, email) in files.items()
+    }
 
 
-LASTMOD: dict[str, tuple[str, str]] = {}
+LASTMOD: dict[str, dict[str, str]] = {}
 
 
 def add_source(meta: dict, src: Path) -> None:
-    """編集リンクと最終更新（Docusaurus の showLastUpdateTime / Author）のために、元ファイルの情報を残す。"""
+    """Issue 作成リンクと最終更新（Docusaurus の showLastUpdateTime / Author）のために、元ファイルの情報を残す。"""
     rel = src.relative_to(ROOT).as_posix()
     meta["source"] = rel
     if rel in LASTMOD:
-        meta["lastmod"], meta["lastmod_author"] = LASTMOD[rel]
+        info = LASTMOD[rel]
+        meta["lastmod"] = info["date"]
+        meta["lastmod_author"] = info["author"]
+        if info["login"]:
+            meta["lastmod_author_github"] = info["login"]
+
+
+# 今回書き出したファイル。最後にこれ以外を消す。
+# 出力先を丸ごと消して作り直すと hugo server がコンテンツの変更を拾えなくなるため、
+# 内容が変わったファイルだけを書き換える。
+WRITTEN: set[Path] = set()
+
+
+def write_bytes(dest: Path, data: bytes) -> None:
+    WRITTEN.add(dest.resolve())
+    if dest.exists() and dest.read_bytes() == data:
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
 
 
 def write(dest: Path, text: str) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(text, encoding="utf-8", newline="\n")
+    write_bytes(dest, text.encode("utf-8"))
+
+
+def copy(src: Path, dest: Path) -> None:
+    write_bytes(dest, src.read_bytes())
+
+
+def remove_stale(root: Path) -> None:
+    """今回書き出さなかったファイルと、空になったフォルダを消す。"""
+    if not root.exists():
+        return
+    for path in sorted(root.rglob("*"), reverse=True):
+        if path.is_file() and path.resolve() not in WRITTEN:
+            path.unlink()
+        elif path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
 
 
 def convert_docs() -> int:
@@ -166,9 +230,7 @@ def convert_docs() -> int:
         if src.is_dir():
             continue
         if src.suffix not in {".md", ".mdx"}:
-            dest = OUT / "docs" / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dest)
+            copy(src, OUT / "docs" / rel)
             continue
         # index.md と、フォルダ名と同じ名前の md（about/about.md）はセクションのトップ
         is_index = src.stem == "index" or src.stem == src.parent.name
@@ -195,9 +257,11 @@ def convert_blog() -> int:
             continue
         date, slug = m.groups()
         dest_dir = OUT / "blog" / post_dir.name
-        shutil.copytree(post_dir, dest_dir, dirs_exist_ok=True)
+        for f in post_dir.rglob("*"):
+            if f.is_file() and f.name != "index.md":
+                copy(f, dest_dir / f.relative_to(post_dir))
         index = dest_dir / "index.md"
-        meta, body = split_frontmatter(index.read_text(encoding="utf-8"))
+        meta, body = split_frontmatter((post_dir / "index.md").read_text(encoding="utf-8"))
         meta = clean_meta(meta, body)
         meta.setdefault("slug", slug)
         meta["date"] = date
@@ -228,7 +292,6 @@ SLIDE_FIELD = re.compile(r"(\w+):\s*(?:'([^']*)'|\"([^\"]*)\"|\[([^\]]*)\])")
 
 def convert_data() -> int:
     """スライド一覧（src/data/slides.tsx）と翻訳状況（.translation-status.json）を Hugo の data に書き出す。"""
-    DATA_OUT.mkdir(parents=True, exist_ok=True)
     src = (ROOT / "src" / "data" / "slides.tsx").read_text(encoding="utf-8")
     m = re.search(r"const Slides: Slide\[\] = \[(.*?)\n\];", src, re.S)
     if not m:
@@ -247,27 +310,27 @@ def convert_data() -> int:
     # slides.tsx の sortSlides と同じ: 日付の新しい順、favorite を先頭
     slides.sort(key=lambda s: s.get("date", ""), reverse=True)
     slides.sort(key=lambda s: "favorite" not in s["tags"])
-    (DATA_OUT / "slides.json").write_text(json.dumps(slides, ensure_ascii=False, indent=1), encoding="utf-8")
-    shutil.copy2(ROOT / ".translation-status.json", DATA_OUT / "translation_status.json")
+    write(DATA_OUT / "slides.json", json.dumps(slides, ensure_ascii=False, indent=1))
+    copy(ROOT / ".translation-status.json", DATA_OUT / "translation_status.json")
     return len(slides)
 
 
 def ensure_section_indexes() -> None:
     for section, title in SECTION_TITLES.items():
         index = OUT / section / "_index.md"
-        if not index.exists():
+        if index.resolve() not in WRITTEN:
             write(index, dump({"title": title}, ""))
 
 
 def main() -> None:
-    if OUT.exists():
-        shutil.rmtree(OUT)
     LASTMOD.update(git_lastmod())
     docs = convert_docs()
     blog = convert_blog()
     pages = convert_pages()
     ensure_section_indexes()
     slides = convert_data()
+    remove_stale(OUT)
+    remove_stale(DATA_OUT)
     print(f"docs: {docs}, blog: {blog}, pages: {pages}, slides: {slides} -> {OUT.relative_to(ROOT)}")
 
 
