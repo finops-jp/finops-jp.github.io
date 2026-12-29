@@ -3,11 +3,14 @@
 AI Translator for FinOps Foundation Content
 
 orig/ の英語Markdownを日本語に翻訳し、Docusaurus用のfrontmatter付きで docs/ に配置します。
-GitHub Models API (GPT-4o) を使用します。
+Gemini API を使用します。
 
 使用方法:
   # 未翻訳ページを最大3件翻訳
   python scripts/translate.py --max-pages 3
+
+  # 使用するGeminiモデルを指定して翻訳
+  python scripts/translate.py --model gemini-4-neon --max-pages 3
 
   # 特定のページだけ翻訳
   python scripts/translate.py --key framework/capabilities/executive-strategy-alignment
@@ -39,7 +42,13 @@ GLOSSARY_FILE = Path("scripts/glossary.json")
 STYLE_GUIDE_FILE = Path("scripts/style-guide.md")
 
 # AI API設定
-GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent"
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+def build_gemini_api_url(model):
+    """Gemini API のエンドポイントURLを構築"""
+    return f"{GEMINI_API_BASE_URL}/{model}:generateContent"
 
 
 def load_status():
@@ -106,7 +115,7 @@ def extract_title_from_markdown(content):
     return None
 
 
-def translate_content(content, glossary, api_key):
+def translate_content(content, glossary, api_key, model=DEFAULT_GEMINI_MODEL):
     """Gemini APIを使って翻訳"""
     glossary_text = "\n".join([f"- {en}: {ja}" for en, ja in glossary.items()])
     style_guide = load_style_guide()
@@ -150,7 +159,7 @@ def translate_content(content, glossary, api_key):
         }
     }
 
-    url = f"{GEMINI_API_URL}?key={api_key}"
+    url = f"{build_gemini_api_url(model)}?key={api_key}"
     response = requests.post(url, headers=headers, json=payload, timeout=300)
     response.raise_for_status()
 
@@ -167,7 +176,10 @@ def translate_content(content, glossary, api_key):
         finish_reason = candidates[0].get('finishReason', 'unknown')
         raise ValueError(f"No parts in response (finishReason: {finish_reason})")
     
-    translated = parts[0].get('text', '').strip()
+    text_parts = [p.get('text', '') for p in parts if not p.get('thought') and 'text' in p]
+    translated = ''.join(text_parts).strip()
+    if not translated:
+        raise ValueError(f"Empty text in response parts: {parts}")
 
     # Markdownコードブロックで囲まれている場合は除去
     if translated.startswith('```markdown'):
@@ -218,7 +230,7 @@ title: "{doc_title}"
     return frontmatter + translated_content + '\n'
 
 
-def process_page(key, status, glossary, api_key):
+def process_page(key, status, glossary, api_key, model=DEFAULT_GEMINI_MODEL):
     """1ページを翻訳して保存"""
     orig_path = key_to_orig_path(key)
     docs_path = key_to_docs_path(key)
@@ -233,7 +245,7 @@ def process_page(key, status, glossary, api_key):
     print(f"    Size: {len(orig_content)} chars")
 
     # 翻訳
-    translated = translate_content(orig_content, glossary, api_key)
+    translated = translate_content(orig_content, glossary, api_key, model=model)
 
     # ドキュメント生成
     doc_content = create_docs_file(key, translated, source_url, title)
@@ -262,8 +274,14 @@ def main():
                         help='Show what would be translated without actually translating')
     parser.add_argument('--category', type=str, default=None,
                         help='Only translate pages in this category (e.g., framework, wg)')
+    parser.add_argument('--model', type=str, default=None,
+                        help=f'Gemini model ID (default: GEMINI_MODEL env var or {DEFAULT_GEMINI_MODEL})')
 
     args = parser.parse_args()
+
+    env_model = (os.getenv('GEMINI_MODEL') or '').strip()
+    model = (args.model or '').strip() or env_model or DEFAULT_GEMINI_MODEL
+    print(f"Model: {model}")
 
     # GitHub Token確認
     api_key = os.getenv('GEMINI_API_KEY')
@@ -320,7 +338,7 @@ def main():
 
     def translate_one(key):
         try:
-            success = process_page(key, status, glossary, api_key)
+            success = process_page(key, status, glossary, api_key, model=model)
             if success:
                 with status_lock:
                     save_status(status)
