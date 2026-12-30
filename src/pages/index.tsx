@@ -136,7 +136,7 @@ function HomepageEvents() {
           <Translate>最新のイベント情報</Translate>
         </Heading>
         <div className="container text--center">
-          <ul className={clsx('clean-list', styles.cardList)}>
+          <ul className={clsx('clean-list', styles.eventCardList)}>
             {firstRow.map((event, idx) => (
               <Event event={event} key={idx} />
             ))}
@@ -146,7 +146,7 @@ function HomepageEvents() {
         <div className={styles.indexCtas}>
           <Link
             className="button button--primary button--lg"
-            to="https://finops.connpass.com/">
+            to="https://finops.connpass.com/event/">
             <Translate>日本のイベント一覧を見る</Translate>
           </Link>
           <Link
