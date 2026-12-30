@@ -10,7 +10,6 @@ FinOps Foundation Japan Chapter（F2JC）プロジェクトへの貢献に興味
 
 - F2JCウェブサイトの改善またはフィードバックの提供
 - FinOps Foundation（F2）コンテンツの日本語化への貢献またはフィードバックの提供
-- 自身で作成したFinOps関連のスライドの提供
 
 詳細につきましては「[CONTRIBUTING.md](CONTRIBUTING.md)」をご参照ください。
 
