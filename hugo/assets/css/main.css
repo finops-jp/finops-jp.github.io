@@ -264,7 +264,7 @@ h4 { font-size: 1rem; }
 }
 
 .section-alt { background: var(--emphasis-200); padding: 40px 0; }
-.section-alt h2 { font-size: 2rem; margin-bottom: 2rem; }
+.section-alt h2 { font-size: 1.5rem; margin-bottom: 2rem; }
 
 /* カード（イベント / スライド） */
 .card-list {
@@ -274,6 +274,12 @@ h4 { font-size: 1rem; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 24px;
+}
+/* イベントのカード: 枚数にかかわらず中央にそろえる */
+.event-list {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 320px));
+  justify-content: center;
+  text-align: center;
 }
 .card {
   display: flex;

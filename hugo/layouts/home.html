@@ -29,8 +29,8 @@
 <section class="section-alt">
   <div class="container">
     <h2 class="center">最新のイベント情報</h2>
-    <ul class="card-list">
-      {{- range first 4 hugo.Data.home.events }}
+    <ul class="card-list event-list">
+      {{- range first 4 hugo.Data.gen.events }}
       <li class="card">
         <a href="{{ .link }}" target="_blank" rel="noopener" class="card-image"><img src="{{ .image }}" alt="{{ .title }}" loading="lazy"></a>
         <div class="card-body">
@@ -41,7 +41,7 @@
       {{- end }}
     </ul>
     <div class="ctas ctas-lg">
-      <a class="button button-primary" href="https://finops.connpass.com/" target="_blank" rel="noopener">日本のイベント一覧を見る</a>
+      <a class="button button-primary" href="https://finops.connpass.com/event/" target="_blank" rel="noopener">日本のイベント一覧を見る</a>
       <a class="button button-outline" href="https://www.finops.org/community/events/" target="_blank" rel="noopener">グローバルのイベント一覧を見る</a>
     </div>
   </div>

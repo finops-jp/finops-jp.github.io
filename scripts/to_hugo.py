@@ -290,23 +290,31 @@ def convert_pages() -> int:
 SLIDE_FIELD = re.compile(r"(\w+):\s*(?:'([^']*)'|\"([^\"]*)\"|\[([^\]]*)\])")
 
 
-def convert_data() -> int:
-    """スライド一覧（src/data/slides.tsx）と翻訳状況（.translation-status.json）を Hugo の data に書き出す。"""
-    src = (ROOT / "src" / "data" / "slides.tsx").read_text(encoding="utf-8")
-    m = re.search(r"const Slides: Slide\[\] = \[(.*?)\n\];", src, re.S)
+def parse_ts_array(file: str, name: str) -> list[dict]:
+    """src/data/*.tsx の `const <name>: <Type>[] = [ {...}, ... ];` を辞書のリストとして読む。"""
+    src = (ROOT / "src" / "data" / file).read_text(encoding="utf-8")
+    m = re.search(rf"const {name}: \w+\[\] = \[(.*?)\n\];", src, re.S)
     if not m:
-        sys.exit("src/data/slides.tsx: スライド一覧が見つかりません")
-    slides = []
+        sys.exit(f"src/data/{file}: {name} が見つかりません")
+    items = []
     for block in re.findall(r"\{([^{}]*)\}", m.group(1)):
-        slide: dict = {}
+        item: dict = {}
         for f in SLIDE_FIELD.finditer(block):
             if f.group(4) is not None:  # 配列
-                slide[f.group(1)] = re.findall(r"['\"]([^'\"]*)['\"]", f.group(4))
+                item[f.group(1)] = re.findall(r"['\"]([^'\"]*)['\"]", f.group(4))
             else:
-                slide[f.group(1)] = f.group(2) if f.group(2) is not None else f.group(3)
-        if "title" in slide:
-            slide.setdefault("tags", [])
-            slides.append(slide)
+                item[f.group(1)] = f.group(2) if f.group(2) is not None else f.group(3)
+        if "title" in item:
+            items.append(item)
+    return items
+
+
+def convert_data() -> int:
+    """スライド一覧・イベント（src/data/*.tsx）と翻訳状況（.translation-status.json）を Hugo の data に書き出す。"""
+    write(DATA_OUT / "events.json", json.dumps(parse_ts_array("events.tsx", "Events"), ensure_ascii=False, indent=1))
+    slides = parse_ts_array("slides.tsx", "Slides")
+    for slide in slides:
+        slide.setdefault("tags", [])
     # slides.tsx の sortSlides と同じ: 日付の新しい順、favorite を先頭
     slides.sort(key=lambda s: s.get("date", ""), reverse=True)
     slides.sort(key=lambda s: "favorite" not in s["tags"])

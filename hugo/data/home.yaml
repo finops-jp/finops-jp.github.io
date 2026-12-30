@@ -1,4 +1,5 @@
-# トップページの内容（src/data/features.tsx, events.tsx を移したもの）
+# トップページの特徴（src/data/features.tsx を移したもの）
+# イベントは src/data/events.tsx から scripts/to_hugo.py が data/gen/events.json を作る
 features:
   - title: ミートアップ
     image: /img/AdobeStock_543767605_1.png
@@ -15,13 +16,3 @@ features:
   - title: 架け橋
     image: /img/AdobeStock_543767605_5.png
     description: FinOps Foundationと日本のエンジニアとの架け橋となり、FinOpsの普及促進に貢献します。
-
-events:
-  - title: "Japan FinOps Meetup#5"
-    date: "次回: 2025年10月16日(木)"
-    link: https://finops.connpass.com/event/368385/
-    image: https://media.connpass.com/thumbs/3d/7d/3d7da2ba261173b058991c10b7e43a2b.png
-  - title: "LF Japan Community Days大阪 feat. FinOps"
-    date: "次回: 2025年10月21日(火)-22日(水)"
-    link: https://finops.connpass.com/event/368384/
-    image: https://media.connpass.com/thumbs/3d/7d/3d7da2ba261173b058991c10b7e43a2b.png
