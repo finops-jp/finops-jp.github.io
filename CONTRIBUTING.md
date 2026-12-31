@@ -4,7 +4,6 @@ FinOps Foundation Japan Chapter（F2JC）プロジェクトへの貢献に興味
 
 - F2JCウェブサイトの改善またはフィードバックの提供
 - FinOps Foundation（F2）コンテンツの日本語化への貢献またはフィードバックの提供
-- 自身で作成したFinOps関連のスライドの共有
 
 ## F2JCウェブサイト、F2コンテンツ日本語化への貢献
 
@@ -48,9 +47,3 @@ npm run start
 新しいドキュメントページを作成するには、`/docs`ディレクトリに作成します。ディレクトリ構成についてはF2公式サイトのパスに準拠し、たとえばF2公式サイト上で`finops.org/framework/personas`の日本語ドキュメントの場合は、本リポジトリ上では`/docs/framework/personas.md`または`/docs/framework/personas/index.md`として作成します。
 
 各ドキュメントの左サイドバーに表示するリストについては`sidebars.ts`を編集します。
-
-## 自身で作成したFinOps関連のスライドの共有
-
-日本語で作成したFinOps関連スライド、せっかく作成したのにそのままにしておくのはもったいない！ということで、ぜひ共有していただけませんか？詳細については、次のDiscussionを参照してください。
-
-- https://github.com/finops-jp/finops-jp.github.io/discussions/9

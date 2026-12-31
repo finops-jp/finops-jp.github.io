@@ -13,6 +13,11 @@ on:
         required: false
         default: ''
         type: string
+      model:
+        description: '使用するGeminiモデル (空欄 = vars.GEMINI_MODEL または gemini-4-hydrogen)'
+        required: false
+        default: ''
+        type: string
   # schedule:
   #   - cron: '0 0 * * 0'  # 毎週日曜日0時(UTC) — 必要に応じて有効化
 
@@ -46,6 +51,7 @@ jobs:
         if: ${{ inputs.max_pages != '0' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.model || vars.GEMINI_MODEL || '' }}
         run: |
           python scripts/translate.py \
             --max-pages ${{ inputs.max_pages || '3' }} \
@@ -66,6 +72,7 @@ jobs:
             - **同期**: finops.org の最新コンテンツを `orig/` に取得
             - **翻訳**: 未翻訳ページを最大 ${{ inputs.max_pages || '3' }} 件翻訳
             - **カテゴリ**: ${{ inputs.category || '全カテゴリ' }}
+            - **モデル**: ${{ inputs.model || vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
 
             ### レビューポイント
 
