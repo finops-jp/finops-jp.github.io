@@ -5,20 +5,20 @@ export type EventItem = {
   date: string;
   link: string;
   image: string;
+  // 以下は、イベントが1件のときの大きなカードで表示する（省略可）
+  time?: string;
+  venue?: string;
 };
 
+// トップページに載せる開催予定のイベント（過去のイベントは connpass の一覧から見てもらう）
 const Events: EventItem[] = [
   {
-    title: 'Japan FinOps Meetup#5',
-    date: "次回: 2025年10月16日(木)",
-    link: 'https://finops.connpass.com/event/368385/',
-    image: 'https://media.connpass.com/thumbs/3d/7d/3d7da2ba261173b058991c10b7e43a2b.png',
-  },
-  {
-    title: 'LF Japan Community Days大阪 feat. FinOps',
-    date: "次回: 2025年10月21日(火)-22日(水)",
-    link: 'https://finops.connpass.com/event/368384/',
-    image: 'https://media.connpass.com/thumbs/3d/7d/3d7da2ba261173b058991c10b7e43a2b.png',
+    title: 'Japan FinOps Meetup#7',
+    date: "次回: 2027年1月27日(水)",
+    time: '18:00〜21:00',
+    venue: '麻布台ヒルズ 森JPタワー 36階',
+    link: 'https://finops.connpass.com/event/415199/',
+    image: 'https://media.connpass.com/thumbs/e0/bc/e0bc8909036a146c8a910cc03315d75c.png',
   },
 ];
 

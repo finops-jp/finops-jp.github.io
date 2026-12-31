@@ -127,6 +127,37 @@ function Event({event, className,}: {
   );
 }
 
+// イベントが1件のときの、横長の大きなカード
+function FeaturedEvent({event}: {event: EventItem}) {
+  const date = event.date.replace(/^次回:\s*/, '');
+  return (
+    <div className={clsx('card shadow--md', styles.featuredEvent)}>
+      <Link to={event.link} className={styles.featuredEventImage}>
+        <img src={event.image} alt={event.title} loading="lazy" />
+      </Link>
+      <div className={styles.featuredEventBody}>
+        <span className={styles.featuredEventLabel}>次回のイベント</span>
+        <Heading as="h3" className={styles.featuredEventTitle}>
+          <Link to={event.link}>{event.title}</Link>
+        </Heading>
+        <dl className={styles.featuredEventInfo}>
+          <dt>日時</dt>
+          <dd>{date}{event.time && ` ${event.time}`}</dd>
+          {event.venue && (
+            <>
+              <dt>会場</dt>
+              <dd>{event.venue}</dd>
+            </>
+          )}
+        </dl>
+        <Link className="button button--primary" to={event.link}>
+          connpassで詳細・参加登録
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function HomepageEvents() {
   const firstRow = Events.slice(0, 4);
   return (
@@ -136,17 +167,21 @@ function HomepageEvents() {
           <Translate>最新のイベント情報</Translate>
         </Heading>
         <div className="container text--center">
-          <ul className={clsx('clean-list', styles.cardList)}>
-            {firstRow.map((event, idx) => (
-              <Event event={event} key={idx} />
-            ))}
-          </ul>
+          {firstRow.length === 1 ? (
+            <FeaturedEvent event={firstRow[0]} />
+          ) : (
+            <ul className={clsx('clean-list', styles.eventCardList)}>
+              {firstRow.map((event, idx) => (
+                <Event event={event} key={idx} />
+              ))}
+            </ul>
+          )}
         </div>
         <div className="container">
         <div className={styles.indexCtas}>
           <Link
             className="button button--primary button--lg"
-            to="https://finops.connpass.com/">
+            to="https://finops.connpass.com/event/">
             <Translate>日本のイベント一覧を見る</Translate>
           </Link>
           <Link
