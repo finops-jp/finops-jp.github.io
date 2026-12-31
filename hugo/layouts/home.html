@@ -29,8 +29,26 @@
 <section class="section-alt">
   <div class="container">
     <h2 class="center">最新のイベント情報</h2>
+    {{- $events := first 4 hugo.Data.gen.events }}
+    {{- if eq (len $events) 1 }}
+    {{- with index $events 0 }}
+    {{- /* イベントが1件のときは横長の大きなカード */}}
+    <div class="card featured-event">
+      <a href="{{ .link }}" target="_blank" rel="noopener" class="featured-event-image"><img src="{{ .image }}" alt="{{ .title }}" loading="lazy"></a>
+      <div class="featured-event-body">
+        <span class="featured-event-label">次回のイベント</span>
+        <h3 class="featured-event-title"><a href="{{ .link }}" target="_blank" rel="noopener">{{ .title }}</a></h3>
+        <dl class="featured-event-info">
+          <dt>日時</dt><dd>{{ strings.TrimPrefix "次回: " .date }}{{ with .time }} {{ . }}{{ end }}</dd>
+          {{- with .venue }}<dt>会場</dt><dd>{{ . }}</dd>{{ end }}
+        </dl>
+        <a class="button button-primary" href="{{ .link }}" target="_blank" rel="noopener">connpassで詳細・参加登録</a>
+      </div>
+    </div>
+    {{- end }}
+    {{- else }}
     <ul class="card-list event-list">
-      {{- range first 4 hugo.Data.gen.events }}
+      {{- range $events }}
       <li class="card">
         <a href="{{ .link }}" target="_blank" rel="noopener" class="card-image"><img src="{{ .image }}" alt="{{ .title }}" loading="lazy"></a>
         <div class="card-body">
@@ -40,6 +58,7 @@
       </li>
       {{- end }}
     </ul>
+    {{- end }}
     <div class="ctas ctas-lg">
       <a class="button button-primary" href="https://finops.connpass.com/event/" target="_blank" rel="noopener">日本のイベント一覧を見る</a>
       <a class="button button-outline" href="https://www.finops.org/community/events/" target="_blank" rel="noopener">グローバルのイベント一覧を見る</a>
