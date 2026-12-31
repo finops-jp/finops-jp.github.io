@@ -280,8 +280,9 @@ def convert_pages() -> int:
         meta, body = split_frontmatter(src.read_text(encoding="utf-8"))
         write(OUT / f"{src.stem}.md", dump(clean_meta(meta, body), convert_body(body)))
         count += 1
+    # 廃止したページ（スライド資料・メディア記事）はトップページへリダイレクトする
+    write(OUT / "_index.md", dump({"aliases": ["/slides", "/press"]}, ""))
     # React で書かれていたページは、Hugo のレイアウトで描画する
-    write(OUT / "slides.md", dump({"title": "スライド資料", "layout": "slides"}, ""))
     write(OUT / "translation-status.md", dump({"title": "翻訳状況", "layout": "translation-status",
                                                "description": "FinOps Foundation コンテンツの翻訳カバー率"}, ""))
     return count
@@ -309,18 +310,10 @@ def parse_ts_array(file: str, name: str) -> list[dict]:
     return items
 
 
-def convert_data() -> int:
-    """スライド一覧・イベント（src/data/*.tsx）と翻訳状況（.translation-status.json）を Hugo の data に書き出す。"""
+def convert_data() -> None:
+    """イベント（src/data/events.tsx）と翻訳状況（.translation-status.json）を Hugo の data に書き出す。"""
     write(DATA_OUT / "events.json", json.dumps(parse_ts_array("events.tsx", "Events"), ensure_ascii=False, indent=1))
-    slides = parse_ts_array("slides.tsx", "Slides")
-    for slide in slides:
-        slide.setdefault("tags", [])
-    # slides.tsx の sortSlides と同じ: 日付の新しい順、favorite を先頭
-    slides.sort(key=lambda s: s.get("date", ""), reverse=True)
-    slides.sort(key=lambda s: "favorite" not in s["tags"])
-    write(DATA_OUT / "slides.json", json.dumps(slides, ensure_ascii=False, indent=1))
     copy(ROOT / ".translation-status.json", DATA_OUT / "translation_status.json")
-    return len(slides)
 
 
 def ensure_section_indexes() -> None:
@@ -336,10 +329,10 @@ def main() -> None:
     blog = convert_blog()
     pages = convert_pages()
     ensure_section_indexes()
-    slides = convert_data()
+    convert_data()
     remove_stale(OUT)
     remove_stale(DATA_OUT)
-    print(f"docs: {docs}, blog: {blog}, pages: {pages}, slides: {slides} -> {OUT.relative_to(ROOT)}")
+    print(f"docs: {docs}, blog: {blog}, pages: {pages} -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

@@ -233,8 +233,6 @@ h4 { font-size: 1rem; }
   animation: jack-in-the-box 2s;
 }
 .hero-subtitle { color: #fff; font-size: 24px; margin: 0; }
-.slide-page-title { display: block; font-size: 32px; }
-.slide-page-subtitle { font-size: 20px; }
 .join-tagline { color: #fff; font-size: 24px; text-align: center; margin: 0; }
 
 @keyframes jack-in-the-box {
@@ -590,36 +588,6 @@ h4 { font-size: 1rem; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* ---------- スライド資料 ---------- */
-
-.add-slide { margin-top: 0; }
-.add-slide .button { --m: 1.4; display: inline-flex; align-items: center; gap: 0.2rem; }
-.search { display: flex; justify-content: flex-end; margin: 2rem 0; }
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 10px;
-  border: 1px solid lightgray;
-  border-radius: 36px;
-  background: #f0f2f5;
-  color: #1c1e21;
-}
-.search-bar input {
-  border: none;
-  outline: none;
-  background: transparent;
-  width: 300px;
-  font-size: 0.8rem;
-}
-.slide-list { margin-bottom: 4rem; }
-.slide-card-image { height: 180px; border-bottom: 2px solid var(--emphasis-200); }
-.slide-card-title { font-size: 1rem; min-height: 60px; }
-.avatar { display: flex; align-items: center; gap: 0.8rem; }
-.avatar-photo { border-radius: 50%; }
-.avatar strong { display: block; line-height: 1.4; }
-.avatar p { margin: 0; line-height: 1.4; }
 
 /* ---------- 翻訳状況 ---------- */
 
